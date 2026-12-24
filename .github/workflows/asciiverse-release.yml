@@ -1,0 +1,105 @@
+# Builds LeTrain's terminal edition for the Asciiverse catalog: one archive per
+# target, named letrain-<target>.tar.gz, plus a SHA256SUMS file, attached to a
+# GitHub release (hub/catalog/SCHEMA.md, release.source = "github").
+#
+# Tags look like v1.0.0-beta.7-av.1: upstream's version, then our packaging
+# release. The jar is built and tested once; each target gets its own Java
+# runtime, made by jlink on a machine of that kind (PATCHES.md).
+
+name: asciiverse-release
+
+on:
+  push:
+    tags: ["*-av.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "existing tag to build and release"
+        required: true
+
+env:
+  ID: letrain
+  TAG: ${{ inputs.tag || github.ref_name }}
+  JAVA: "25"
+
+permissions:
+  contents: write
+
+jobs:
+  jar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA }}
+          cache: maven
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Test
+        run: XDG_STATE_HOME=$RUNNER_TEMP/state mvn -B -ntp -Dexec.skip=true -pl launcher-terminal -am test
+      - name: Build
+        run: sh asciiverse/build.sh jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar
+          path: out/letrain.jar
+
+  build:
+    needs: [jar]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-gnu, runner: ubuntu-22.04 }
+          - { target: aarch64-unknown-linux-gnu, runner: ubuntu-22.04-arm }
+          - { target: aarch64-apple-darwin, runner: macos-15 }
+          - { target: x86_64-apple-darwin, runner: macos-15-intel }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: jar
+          path: out
+      - name: Package
+        run: |
+          sh asciiverse/build.sh stage
+          stage/lib/runtime/bin/java -version
+          mkdir -p dist
+          tar -czf "dist/$ID-${{ matrix.target }}.tar.gz" -C stage .
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive-${{ matrix.target }}
+          path: dist/*
+
+  release:
+    needs: [build]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: archive-*
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "LeTrain $TAG" \
+                 --notes "LeTrain ${TAG%%-av.*} by Antonio Vázquez Araujo (github.com/antoniovazquezaraujo/LeTrain), the terminal edition with its own Java runtime, built for the Asciiverse catalog for Linux and macOS. Apache-2.0. Changes: see PATCHES.md."
+          gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber
