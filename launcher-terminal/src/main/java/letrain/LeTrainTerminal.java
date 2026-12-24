@@ -12,7 +12,8 @@ public class LeTrainTerminal {
             ambience = new SoundscapeAmbience(model);
             ambience.start();
         } catch (Exception e) {
-            System.err.println("Ambient audio disabled: " + e.getMessage());
+            org.slf4j.LoggerFactory.getLogger(LeTrainTerminal.class)
+                    .warn("Ambient audio disabled: {}", e.getMessage());
         }
         TerminalPresenter presenter = new TerminalPresenter(model, ambience);
         final SoundscapeAmbience ownedAmbience = ambience;
