@@ -554,7 +554,11 @@ public class EconomyManager implements letrain.economy.EconomyManager {
     @com.fasterxml.jackson.annotation.JsonIgnore
     @Override
     public File getConfigFile() {
-        return locateConfigFile();
+        // Never the packaged file: an update would lose what the player saved.
+        File local = firstConfig(java.util.List.of(new File(".")));
+        return local != null ? local
+                : new File(letrain.settings.StateFolder.get(),
+                        letrain.settings.ConfigFileWriter.DEFAULT_CONFIG_FILENAME);
     }
 
     /** Creation-time start day of the clock ({@code time.startDay}, S2b): 1..366, default 1. */
@@ -573,36 +577,42 @@ public class EconomyManager implements letrain.economy.EconomyManager {
         return totalExpenses;
     }
 
+    /**
+     * Reads {@code letrain.cfg}: the packaged one next to the application, then the player's in the
+     * state folder, then one in the working directory. Later files win, key by key.
+     */
     @Override
     public void reloadConfig() {
-        File configFile = locateConfigFile();
-        if (configFile == null) {
-            return;
+        java.util.List<File> packaged = new java.util.ArrayList<>();
+        File dir = jarDirectory();
+        for (int i = 0; i < 3 && dir != null; i++) {
+            packaged.add(dir);
+            dir = dir.getParentFile();
         }
         Properties props = new Properties();
-        try (FileInputStream fis = new FileInputStream(configFile)) {
-            props.load(fis);
-            log.info("Loading configuration from {}", configFile.getAbsolutePath());
+        loadInto(props, firstConfig(packaged));
+        loadInto(props, firstConfig(java.util.List.of(letrain.settings.StateFolder.get())));
+        loadInto(props, firstConfig(java.util.List.of(new File("."))));
+        if (props.isEmpty()) {
+            return;
+        }
+        try {
             applyProperties(props);
-        } catch (IOException | NumberFormatException e) {
+        } catch (NumberFormatException e) {
             log.error("Error loading configuration: {}", e.getMessage());
         }
     }
 
-    /**
-     * Finds {@code letrain.cfg}: the working directory first (so a local file overrides), then next
-     * to the application and its ancestors. This makes the packaged default work no matter where
-     * the launcher is started from.
-     */
-    private static File locateConfigFile() {
-        java.util.List<File> dirs = new java.util.ArrayList<>();
-        dirs.add(new File("."));
-        File dir = jarDirectory();
-        for (int i = 0; i < 3 && dir != null; i++) {
-            dirs.add(dir);
-            dir = dir.getParentFile();
+    private void loadInto(Properties props, File configFile) {
+        if (configFile == null) {
+            return;
         }
-        return firstConfig(dirs);
+        try (FileInputStream fis = new FileInputStream(configFile)) {
+            props.load(fis);
+            log.debug("Loading configuration from {}", configFile.getAbsolutePath());
+        } catch (IOException e) {
+            log.error("Error loading configuration: {}", e.getMessage());
+        }
     }
 
     /** First directory in {@code dirs} that holds a {@code letrain.cfg} file, or null. */

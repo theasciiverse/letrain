@@ -26,12 +26,8 @@ import com.googlecode.lanterna.screen.Screen;
 import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
 import com.googlecode.lanterna.terminal.Terminal;
-import java.awt.Font;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -48,6 +44,7 @@ import letrain.mvp.FileMenuText;
 import letrain.mvp.GameViewListener;
 import letrain.mvp.MenuText;
 import letrain.mvp.Model.GameModeMenuOption;
+import letrain.settings.StateFolder;
 import letrain.visitor.terminal.TerminalPalette;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -139,21 +136,9 @@ public class TerminalView implements letrain.mvp.View {
         this.gameViewListener = gameViewListener;
         terminalFactory = new DefaultTerminalFactory();
 
-        // Configure font for Swing terminal
-        try {
-            InputStream is = getClass().getResourceAsStream("/fonts/JuliaMono-Regular.ttf");
-            if (is != null) {
-                Font customFont = Font.createFont(Font.TRUETYPE_FONT, is).deriveFont(20f);
-                terminalFactory.setTerminalEmulatorFontConfiguration(
-                        com.googlecode.lanterna.terminal.swing.SwingTerminalFontConfiguration
-                                .newInstance(customFont));
-            } else {
-                log.warn("Font resource /fonts/JuliaMono-Regular.ttf not found in classpath!");
-            }
-
-        } catch (Exception e) {
-            log.warn("Error loading custom JuliaMono font for terminal: {}", e.getMessage(), e);
-        }
+        // The game stays in the terminal it was started in: never a Swing window.
+        terminalFactory.setPreferTerminalEmulator(false);
+        terminalFactory.setForceTextTerminal(true);
 
         try {
             terminalFactory.setUnixTerminalCtrlCBehaviour(
@@ -161,35 +146,6 @@ public class TerminalView implements letrain.mvp.View {
             terminal = terminalFactory.createTerminal();
             terminal.setCursorVisible(false);
             setScreen(createScreen(terminal));
-
-            // Fix for "zombie process" when closing window via "X" button
-            // If the terminal is a Swing frame, we add a listener to detect closure
-            try {
-                // We use reflection or check if it implements a known Swing interface
-                // Lanterna Swing terminals typically have a component or are a JFrame
-                Object t = terminal;
-                if (t instanceof javax.swing.JFrame) {
-                    ((javax.swing.JFrame) t).addWindowListener(new WindowAdapter() {
-                        @Override
-                        public void windowClosing(WindowEvent e) {
-                            setEndOfGame(true);
-                        }
-                    });
-                } else if (t.getClass().getMethod("getJFrame") != null) {
-                    Object frame = t.getClass().getMethod("getJFrame").invoke(t);
-                    if (frame instanceof javax.swing.JFrame) {
-                        ((javax.swing.JFrame) frame).addWindowListener(new WindowAdapter() {
-                            @Override
-                            public void windowClosing(WindowEvent e) {
-                                setEndOfGame(true);
-                            }
-                        });
-                    }
-                }
-            } catch (Exception e) {
-                // If reflection fails or it's not Swing, we just continue
-                log.debug("Terminal is not a Swing frame or doesn't expose JFrame", e);
-            }
         } catch (IOException e) {
             log.error("Error creating terminal for TerminalView", e);
             throw new RuntimeException(
@@ -796,6 +752,7 @@ public class TerminalView implements letrain.mvp.View {
     public void showSaveDialog() {
         MultiWindowTextGUI gui = new MultiWindowTextGUI(screen);
         File result = new FileDialogBuilder().setTitle("Save File").setDescription("Choose a file:")
+                        .setSelectedFile(StateFolder.saves())
                 .setActionLabel(LocalizedString.Save.toString()).build().showDialog(gui);
         TerminalView.this.gameViewListener.onSaveGame(result);
     }
@@ -805,6 +762,7 @@ public class TerminalView implements letrain.mvp.View {
         MultiWindowTextGUI gui = new MultiWindowTextGUI(screen);
 
         File result = new FileDialogBuilder().setTitle("Open File").setDescription("Choose a file:")
+                        .setSelectedFile(StateFolder.saves())
                 .setActionLabel(LocalizedString.Open.toString()).build().showDialog(gui);
         TerminalView.this.gameViewListener.onLoadGame(result);
     }
@@ -852,6 +810,7 @@ public class TerminalView implements letrain.mvp.View {
         MultiWindowTextGUI gui = new MultiWindowTextGUI(screen);
         File result =
                 new FileDialogBuilder().setTitle("Export Scenario").setDescription("Choose a file:")
+                        .setSelectedFile(StateFolder.saves())
                         .setActionLabel(LocalizedString.Save.toString()).build().showDialog(gui);
         if (result != null) {
             TerminalView.this.gameViewListener.onExportScenario(result);
@@ -863,6 +822,7 @@ public class TerminalView implements letrain.mvp.View {
         MultiWindowTextGUI gui = new MultiWindowTextGUI(screen);
         File result =
                 new FileDialogBuilder().setTitle("Import Scenario").setDescription("Choose a file:")
+                        .setSelectedFile(StateFolder.saves())
                         .setActionLabel(LocalizedString.Open.toString()).build().showDialog(gui);
         if (result != null) {
             TerminalView.this.gameViewListener.onImportScenario(result);
@@ -1174,6 +1134,7 @@ public class TerminalView implements letrain.mvp.View {
             MultiWindowTextGUI fileGui = new MultiWindowTextGUI(screen);
             File file = new FileDialogBuilder().setTitle("Export Scenario")
                     .setDescription("Choose a file:")
+                        .setSelectedFile(StateFolder.saves())
                     .setActionLabel(LocalizedString.Save.toString()).build().showDialog(fileGui);
             if (file != null) {
                 gameViewListener.onExportScenarioText(file, full);
@@ -1183,6 +1144,7 @@ public class TerminalView implements letrain.mvp.View {
             MultiWindowTextGUI fileGui = new MultiWindowTextGUI(screen);
             File file = new FileDialogBuilder().setTitle("Open Scenario")
                     .setDescription("Choose a file:")
+                        .setSelectedFile(StateFolder.saves())
                     .setActionLabel(LocalizedString.Open.toString()).build().showDialog(fileGui);
             if (file == null) {
                 return;
