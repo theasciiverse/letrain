@@ -36,7 +36,7 @@ build_stage() {
     --output stage/lib/runtime
   cp out/letrain.jar letrain.cfg stage/lib/
   cp asciiverse/letrain.sh stage/letrain && chmod 755 stage/letrain
-  cp LICENSE README.md PATCHES.md stage/
+  cp LICENSE README.md PATCHES.md asciiverse/THIRD-PARTY.md stage/
   cp soundscape/src/main/resources/sounds/CREDITS.md stage/SOUND-CREDITS.md
   # a class archive halves the startup; without it everything still works
   stage/lib/runtime/bin/java -Xshare:dump >/dev/null 2>&1 || true

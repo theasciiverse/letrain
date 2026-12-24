@@ -1,0 +1,52 @@
+schema_version = 1
+id = "letrain"
+kind = "game"
+title = "LeTrain"
+description = "Lay the rails, build a train out of letters, and haul coal, gold and rubies across an endless map. Take the bend too fast and you'll be picking up the alphabet."
+year = 2026
+license = "Apache-2.0"
+repo = "theasciiverse/letrain"
+provenance = "Antonio Vázquez Araujo has been working on LeTrain since 2006, first in C++; the Java version has been on GitHub since February 25, 2018. Its first numbered releases are from 2026."
+changes = "PATCHES.md"
+topics = ["trains", "railway", "building", "economy", "sandbox", "programming", "logistics", "sound", "java"]
+genre = "simulation"
+new = true
+
+[developer]
+name = "Asciiverse"
+url = "https://asciiverse.sh"
+
+# v1.0.0-beta.7 (October 24, 2026), the terminal edition; PATCHES.md in
+# theasciiverse/letrain
+[upstream]
+name = "Antonio Vázquez Araujo"
+url = "https://antoniovazquezaraujo.github.io/LeTrain/"
+git = "https://github.com/antoniovazquezaraujo/LeTrain"
+
+# saves and letrain.cfg in $XDG_STATE_HOME/letrain; LOG_LEVEL=info logs to
+# stderr; brings its own Java runtime
+[exec]
+game = "letrain"
+args = []
+
+# all of it works in 80x24, with the ends of the key hints cut off; 100x30 and
+# more shows more country
+[min_terminal]
+cols = 80
+rows = 24
+
+# 256 colors without COLORTERM=truecolor; plays silently without ALSA
+[requires]
+utf8 = true
+color = "256"
+mouse = false
+glyphs = ["braille"]
+system_deps = ["libasound2"]
+
+# 100x30, asciiverse/record-preview.sh: a coal line on seed 1984
+[media]
+cast = "asciiverse/letrain.cast"
+thumbnail_at = 14.0
+
+[release]
+source = "github"
