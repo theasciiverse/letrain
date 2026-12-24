@@ -23,6 +23,12 @@ public final class StateFolder {
         return folder;
     }
 
+    /** A bare name typed in the console means a file in {@link #saves()}; a path stays a path. */
+    public static File inSaves(String name) {
+        File file = new File(name);
+        return file.getParent() == null && !file.isAbsolute() ? new File(saves(), name) : file;
+    }
+
     private static File base() {
         String state = System.getenv("XDG_STATE_HOME");
         if (state != null && !state.isBlank()) {

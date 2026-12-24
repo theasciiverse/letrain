@@ -1409,7 +1409,7 @@ public class PlayerCommandExecutor extends PlayerCommandsParserBaseVisitor<Objec
             filename = FileNames.withSavegameExtension(unquote(ctx.identifier().getText()));
         }
         if (onSave != null) {
-            onSave.accept(new java.io.File(filename));
+            onSave.accept(letrain.settings.StateFolder.inSaves(filename));
         } else {
             throw new RuntimeException("Save not supported in this context.");
         }
@@ -1423,7 +1423,7 @@ public class PlayerCommandExecutor extends PlayerCommandsParserBaseVisitor<Objec
             filename = FileNames.withSavegameExtension(unquote(ctx.identifier().getText()));
         }
         if (onLoad != null) {
-            onLoad.accept(new java.io.File(filename));
+            onLoad.accept(letrain.settings.StateFolder.inSaves(filename));
         } else {
             throw new RuntimeException("Load not supported in this context.");
         }
@@ -1444,7 +1444,7 @@ public class PlayerCommandExecutor extends PlayerCommandsParserBaseVisitor<Objec
         if (onExport == null) {
             throw new RuntimeException("Export not supported in this context.");
         }
-        onExport.accept(new java.io.File(filename));
+        onExport.accept(letrain.settings.StateFolder.inSaves(filename));
         return null;
     }
 
@@ -1457,7 +1457,7 @@ public class PlayerCommandExecutor extends PlayerCommandsParserBaseVisitor<Objec
         if (onImport == null) {
             throw new RuntimeException("Import not supported in this context.");
         }
-        onImport.accept(new java.io.File(filename));
+        onImport.accept(letrain.settings.StateFolder.inSaves(filename));
         return null;
     }
 
