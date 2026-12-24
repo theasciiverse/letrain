@@ -16,7 +16,7 @@ public class AudioSample {
     }
 
     public AudioSample(java.net.URL url) throws UnsupportedAudioFileException, IOException {
-        this(AudioSystem.getAudioInputStream(url));
+        this(letrain.soundscape.audio.SoundFiles.open(url));
     }
 
     private AudioSample(AudioInputStream ais) throws IOException {

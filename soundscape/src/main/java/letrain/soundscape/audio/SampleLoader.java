@@ -4,14 +4,13 @@ import java.io.IOException;
 import java.net.URL;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.UnsupportedAudioFileException;
 
 /** Loads 16-bit PCM WAV resources into mono float samples. */
 public class SampleLoader {
 
     public SoundSample load(URL url) throws IOException {
-        try (AudioInputStream input = AudioSystem.getAudioInputStream(url)) {
+        try (AudioInputStream input = SoundFiles.open(url)) {
             AudioFormat format = input.getFormat();
             if (format.getSampleSizeInBits() != 16) {
                 throw new IOException("only 16-bit PCM is supported: " + url);

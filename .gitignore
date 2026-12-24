@@ -30,3 +30,5 @@ packs/
 soundpack-keys/
 *.key
 secrets/
+out/
+stage/

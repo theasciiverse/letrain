@@ -12,6 +12,12 @@
     <packaging>jar</packaging>
 
     <dependencies>
+        <!-- decodes the packaged sounds (Ogg Vorbis); LGPL -->
+        <dependency>
+            <groupId>org.jcraft</groupId>
+            <artifactId>jorbis</artifactId>
+            <version>0.0.17</version>
+        </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
