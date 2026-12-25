@@ -40,6 +40,9 @@ build is v1.0.0-beta.7 (7f7ba33f, October 24, 2026).
   folder with the launcher, the jar and a small Java runtime. The jar leaves
   out the fonts of the Swing window, a backup file and the palette lab.
 - `asciiverse/letrain.sh` (new): the launcher.
+- **A package without Java**, `letrain-java.tar.gz` (`asciiverse/build.sh
+  small`, `asciiverse/letrain-java.sh`, new): for Linux and macOS with a Java 17
+  or newer, less than half the size of the others, which stay as they are.
 - `asciiverse/THIRD-PARTY.md` (new): libraries, their licenses and sources; in
   the archives, with the sound credits.
 - `.github/workflows/asciiverse-release.yml` (new): runs upstream's tests,
@@ -54,6 +57,10 @@ build is v1.0.0-beta.7 (7f7ba33f, October 24, 2026).
 - `asciiverse/check.py`, `asciiverse/play.py` (new): plays the game for a short
   while in a pseudo-terminal (keys, track, a new window size, saving,
   quitting); the release workflow runs it on both Windows machines.
+- `.github/workflows/asciiverse-java.yml`, `asciiverse/check-distribution.sh`,
+  `asciiverse/JavaProbe.java` (new): test the package without Java, with
+  several Javas, with none, and with the headless ones of Fedora, Arch and
+  Debian.
 - `asciiverse/record-preview.sh`, `asciiverse/drive.py` (new): the preview.
 - `asciiverse/letrain.toml`, `.md`, `.cast` (new): the catalog manifest, store
   page and preview.
@@ -73,3 +80,13 @@ build is v1.0.0-beta.7 (7f7ba33f, October 24, 2026).
 - On Windows av starts an `.exe`, and Java has no raw console: a small C launcher
   does both jobs (`asciiverse/letrain.c` with `LauncherTerminal.java`).
 - `-Djava.awt.headless=true`, or Java looks for a display.
+- Two packages. The full one (`<id>-<target>`) has its own runtime and works
+  everywhere. The small one (`<id>-java.tar.gz`) has the same jar and a launcher
+  that takes the first Java that runs and is new enough: `$JAVA_HOME`, on macOS
+  the one `/usr/libexec/java_home` names, then `java` on `PATH` (on macOS never
+  `/usr/bin/java`, which opens a dialog when there is no Java). av picks the
+  package once, when it installs or updates; the launcher only checks the
+  version. A save made with one loads in the other.
+- `--list-modules` does not say everything: Arch's headless Java names
+  `java.desktop` but has no `lib/libjsound.so`, so there is no sound. Look for
+  that file in `java.home` too.

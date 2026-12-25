@@ -15,9 +15,10 @@ holds these libraries, unchanged:
 | SLF4J 1.7.36 | MIT | https://github.com/qos-ch/slf4j |
 
 Each class sits in the jar as an ordinary file, so any of the libraries can be
-replaced by another version. `lib/runtime` is a small Java runtime made with
-`jlink` from an OpenJDK 25 build (GPL-2.0 with the Classpath Exception; the
-texts are in `lib/runtime/legal`): Amazon Corretto on Linux and macOS, source at
+replaced by another version. The sounds are credited in `SOUND-CREDITS.md`.
+
+`lib/runtime` is a small Java runtime made with `jlink` from an OpenJDK 25
+build (GPL-2.0 with the Classpath Exception; the texts are in
+`lib/runtime/legal`): Amazon Corretto on Linux and macOS, source at
 https://github.com/corretto/corretto-25, and the Microsoft Build of OpenJDK on
-Windows, source at https://github.com/microsoft/openjdk-jdk25u. The
-sounds are credited in `SOUND-CREDITS.md`.
+Windows, source at https://github.com/microsoft/openjdk-jdk25u.

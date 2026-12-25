@@ -4,7 +4,9 @@
 #
 # Tags look like v1.0.0-beta.7-av.1: upstream's version, then our packaging
 # release. The jar is built and tested once; each target gets its own Java
-# runtime, made by jlink on a machine of that kind (PATCHES.md).
+# runtime, made by jlink on a machine of that kind (PATCHES.md). One more
+# archive, letrain-java.tar.gz, has no runtime: for Linux and macOS with a
+# Java 17 or newer.
 
 name: asciiverse-release
 
@@ -48,6 +50,16 @@ jobs:
         with:
           name: jar
           path: out/letrain.jar
+      - name: Package without a runtime
+        run: |
+          sh asciiverse/build.sh small
+          mkdir -p dist
+          tar -czf "dist/$ID-java.tar.gz" -C stage-java .
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive-java
+          path: dist/*
 
   build:
     needs: [jar]

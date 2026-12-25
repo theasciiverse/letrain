@@ -7,6 +7,9 @@
 #                                runtime for the machine this runs on. Needs a
 #                                JDK 21 or newer (jlink) and out/letrain.jar;
 #                                on Windows also clang, for letrain.exe.
+#   asciiverse/build.sh small    stage-java/: the same without the runtime, for
+#                                Linux and macOS with a Java 17 or newer of
+#                                their own. Needs only out/letrain.jar.
 set -eu
 cd "$(dirname "$0")/.."
 root=$PWD
@@ -28,6 +31,11 @@ build_jar() {
   ls -l out/letrain.jar
 }
 
+copy_texts() {
+  cp LICENSE README.md PATCHES.md asciiverse/THIRD-PARTY.md "$1/"
+  cp soundscape/src/main/resources/sounds/CREDITS.md "$1/SOUND-CREDITS.md"
+}
+
 build_stage() {
   rm -rf stage && mkdir -p stage/lib
   # java.desktop has javax.sound.sampled; the rest is upstream's list
@@ -42,11 +50,21 @@ build_stage() {
         -o stage/letrain.exe asciiverse/letrain.c ;;
     *) cp asciiverse/letrain.sh stage/letrain && chmod 755 stage/letrain ;;
   esac
-  cp LICENSE README.md PATCHES.md asciiverse/THIRD-PARTY.md stage/
-  cp soundscape/src/main/resources/sounds/CREDITS.md stage/SOUND-CREDITS.md
+  copy_texts stage
   # a class archive halves the startup; without it everything still works
   stage/lib/runtime/bin/java -Xshare:dump >/dev/null 2>&1 || true
   du -sh stage stage/lib/runtime
+}
+
+build_small() {
+  rm -rf stage-java && mkdir -p stage-java/lib
+  cp out/letrain.jar letrain.cfg stage-java/lib/
+  cp asciiverse/letrain-java.sh stage-java/letrain && chmod 755 stage-java/letrain
+  copy_texts stage-java
+  # its copy has no paragraph about a runtime
+  awk 'BEGIN { RS = ""; ORS = "\n\n" } !/^`lib\/runtime`/' \
+    asciiverse/THIRD-PARTY.md | sed '$d' > stage-java/THIRD-PARTY.md
+  du -sh stage-java
 }
 
 "build_$1"
