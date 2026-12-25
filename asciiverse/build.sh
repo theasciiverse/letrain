@@ -5,7 +5,8 @@
 #                                Needs a JDK (17 or newer), Maven and ffmpeg.
 #   asciiverse/build.sh stage    stage/: the launcher, the jar and a small Java
 #                                runtime for the machine this runs on. Needs a
-#                                JDK 21 or newer (jlink) and out/letrain.jar.
+#                                JDK 21 or newer (jlink) and out/letrain.jar;
+#                                on Windows also clang, for letrain.exe.
 set -eu
 cd "$(dirname "$0")/.."
 root=$PWD
@@ -35,7 +36,12 @@ build_stage() {
     --strip-debug --no-man-pages --no-header-files --compress zip-6 \
     --output stage/lib/runtime
   cp out/letrain.jar letrain.cfg stage/lib/
-  cp asciiverse/letrain.sh stage/letrain && chmod 755 stage/letrain
+  case $(uname -s) in
+    MINGW* | MSYS*)  # the C library linked in: nothing to install
+      clang -O2 -Wall -D_CRT_SECURE_NO_WARNINGS -fms-runtime-lib=static \
+        -o stage/letrain.exe asciiverse/letrain.c ;;
+    *) cp asciiverse/letrain.sh stage/letrain && chmod 755 stage/letrain ;;
+  esac
   cp LICENSE README.md PATCHES.md asciiverse/THIRD-PARTY.md stage/
   cp soundscape/src/main/resources/sounds/CREDITS.md stage/SOUND-CREDITS.md
   # a class archive halves the startup; without it everything still works

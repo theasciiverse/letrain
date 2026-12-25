@@ -19,6 +19,11 @@ build is v1.0.0-beta.7 (7f7ba33f, October 24, 2026).
   ones winning; "save as defaults" writes to the state folder. A bare name
   after the console's `save`, `load`, `export` or `import` is a file in `saves`
   too (`PlayerCommandExecutor.java`); it was one in the current folder.
+- **Windows** (`LauncherTerminal.java`, new; `TerminalView.java`;
+  `asciiverse/letrain.c`, new): Lanterna has no Windows console support, and
+  Java cannot set the console up. `letrain.exe` does it: VT mode, keys to the
+  game through a pipe, window sizes the same way, and the console restored at
+  the end.
 - **Sounds as Ogg Vorbis** (`SoundFiles.java`, new; `SampleLoader.java`,
   `AudioSample.java`; JOrbis as a new dependency): the build turns the WAV
   files into Ogg Vorbis, quality 5, under their old names, and the game looks
@@ -38,19 +43,21 @@ build is v1.0.0-beta.7 (7f7ba33f, October 24, 2026).
 - `asciiverse/THIRD-PARTY.md` (new): libraries, their licenses and sources; in
   the archives, with the sound credits.
 - `.github/workflows/asciiverse-release.yml` (new): runs upstream's tests,
-  builds the jar once and the archives for Linux (glibc) and macOS, x86-64 and
-  ARM64, plus SHA256SUMS, on a `*-av.*` tag.
-  Java comes from Amazon Corretto 25, for the build and the shipped runtime:
+  builds the jar once and the archives for Linux (glibc), macOS and Windows,
+  x86-64 and ARM64, plus SHA256SUMS, on a `*-av.*` tag.
+  Java comes from Amazon Corretto 25, and for Windows from Microsoft's build
+  (Corretto has none for Windows on ARM64):
   Adoptium's download service (Temurin) was offline on 2026-12-25, so
   v1.0.0-beta.7-av.1 is a tag without a release; av.2 is the first.
 - `.github/workflows/asciiverse-smoke.yml`, `asciiverse/smoke-local.py` (new):
   hub's smoke test against this repo's own release.
+- `asciiverse/check.py`, `asciiverse/play.py` (new): plays the game for a short
+  while in a pseudo-terminal (keys, track, a new window size, saving,
+  quitting); the release workflow runs it on both Windows machines.
 - `asciiverse/record-preview.sh`, `asciiverse/drive.py` (new): the preview.
 - `asciiverse/letrain.toml`, `.md`, `.cast` (new): the catalog manifest, store
   page and preview.
 - `CLAUDE.md`, `PATCHES.md`, `UPSTREAM.md` (new): notes.
-
-Not yet: Windows. Lanterna's console support has to be tried in a real console.
 
 ## The recipe for Java titles
 
@@ -63,4 +70,6 @@ Not yet: Windows. Lanterna's console support has to be tried in a real console.
   short: two and a half seconds to the title here, one of them for the sounds.
 - Sounds decide the size: 165 MB as WAV, 17 MB as Ogg Vorbis. The archive is
   78 MB.
+- On Windows av starts an `.exe`, and Java has no raw console: a small C launcher
+  does both jobs (`asciiverse/letrain.c` with `LauncherTerminal.java`).
 - `-Djava.awt.headless=true`, or Java looks for a display.

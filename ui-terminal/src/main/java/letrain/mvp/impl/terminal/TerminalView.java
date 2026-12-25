@@ -143,7 +143,8 @@ public class TerminalView implements letrain.mvp.View {
         try {
             terminalFactory.setUnixTerminalCtrlCBehaviour(
                     com.googlecode.lanterna.terminal.ansi.UnixLikeTerminal.CtrlCBehaviour.TRAP);
-            terminal = terminalFactory.createTerminal();
+            terminal = LauncherTerminal.available() ? new LauncherTerminal()
+                    : terminalFactory.createTerminal();
             terminal.setCursorVisible(false);
             setScreen(createScreen(terminal));
         } catch (IOException e) {
