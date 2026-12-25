@@ -1,0 +1,112 @@
+# Tests the package without a Java runtime, letrain-java.tar.gz, of a release:
+# with several Javas, without one, and with the distributions' headless ones.
+
+# Runs by hand, after a release.
+
+name: asciiverse-java
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release to test"
+        required: true
+
+env:
+  TAG: ${{ inputs.tag }}
+  GH_TOKEN: ${{ github.token }}
+
+permissions:
+  contents: read
+
+jobs:
+  java:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, java: "17", full: x86_64-unknown-linux-gnu }
+          - { runner: ubuntu-24.04, java: "25", full: x86_64-unknown-linux-gnu }
+          - { runner: ubuntu-24.04-arm, java: "17", full: aarch64-unknown-linux-gnu }
+          - { runner: macos-15, java: "17", full: aarch64-apple-darwin }
+          - { runner: macos-15-intel, java: "17", full: x86_64-apple-darwin }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: ${{ matrix.java }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Play, and load the save with the full package
+        run: |
+          pip install --quiet pyte
+          gh release download "$TAG" -p letrain-java.tar.gz -p 'letrain-${{ matrix.full }}.tar.gz'
+          mkdir small full
+          tar -xzf letrain-java.tar.gz -C small
+          tar -xzf letrain-${{ matrix.full }}.tar.gz -C full
+          "$JAVA_HOME/bin/java" -version
+          python -u asciiverse/check.py small/letrain full/letrain
+          python -u asciiverse/check.py full/letrain small/letrain
+
+  none:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: "11"
+      - name: No Java (a container), then Java 11
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p letrain-java.tar.gz
+          mkdir small && tar -xzf letrain-java.tar.gz -C small
+          code=0; docker run --rm -v "$PWD/small:/small" debian:stable-slim /small/letrain 2>none.txt || code=$?
+          cat none.txt; echo "exit code $code"
+          grep -q 'needs Java 17 or newer, and there is none' none.txt && [ $code = 1 ]
+          code=0; docker run --rm -v "$PWD/small:/small" -v "$JAVA_HOME:/java" -e JAVA_HOME=/java debian:stable-slim /small/letrain 2>old.txt || code=$?
+          cat old.txt; echo "exit code $code"
+          grep -q 'the Java here is 11' old.txt && [ $code = 1 ]
+
+  none-mac:
+    runs-on: macos-15
+    steps:
+      - name: No Java
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p letrain-java.tar.gz
+          mkdir small && tar -xzf letrain-java.tar.gz -C small
+          sudo mv /Library/Java/JavaVirtualMachines /Library/Java/away  # this machine is thrown away
+          rm -rf ~/Library/Java/JavaVirtualMachines
+          /usr/libexec/java_home || echo "java_home: none"
+          ls -l /usr/bin/java
+          code=0; env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin sh -x small/letrain 2>trace.txt || code=$?
+          grep -v '^+' trace.txt; echo "exit code $code"
+          grep -q 'needs Java 17 or newer, and there is none' trace.txt && [ $code = 1 ]
+          # what opens the dialog is starting /usr/bin/java
+          ! grep -E '^\++ /usr/bin/java' trace.txt
+
+  headless:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: "fedora:latest", install: "dnf install -y java-latest-openjdk-headless python3 alsa-lib" }
+          - { image: "fedora:latest", install: "dnf install -y java-25-openjdk-headless python3 alsa-lib" }
+          - { image: "archlinux:latest", install: "pacman -Syu --noconfirm jre-openjdk-headless python alsa-lib" }
+          - { image: "archlinux:latest", install: "pacman -Syu --noconfirm jre17-openjdk-headless python alsa-lib" }
+          - { image: "archlinux:latest", install: "pacman -Syu --noconfirm jre-openjdk python alsa-lib" }
+          - { image: "debian:stable-slim", install: "apt-get update && apt-get install -y default-jre-headless python3 libasound2t64" }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: ${{ matrix.install }}
+        run: |
+          mkdir work && cp -r asciiverse work/
+          gh release download "$TAG" -p letrain-java.tar.gz
+          mkdir work/small && tar -xzf letrain-java.tar.gz -C work/small
+          "$JAVA_HOME_17_X64/bin/javac" -d work asciiverse/JavaProbe.java
+          pip install --quiet --target work/python pyte
+          docker run --rm -v "$PWD/work:/work" "${{ matrix.image }}" sh /work/asciiverse/check-distribution.sh "${{ matrix.install }}"

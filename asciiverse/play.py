@@ -93,11 +93,14 @@ class Play:
             time.sleep(0.1)
         self.fail("still running")
 
-    def fail(self, why):
-        print(self.text())
-        print("FAILED:", why, flush=True)
+    def stop(self):
         if WINDOWS:
             self.p.terminate(force=True)
         else:
             os.kill(self.pid, 9)
+
+    def fail(self, why):
+        print(self.text())
+        print("FAILED:", why, flush=True)
+        self.stop()
         os._exit(1)
