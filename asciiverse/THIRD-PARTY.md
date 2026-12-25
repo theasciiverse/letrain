@@ -16,6 +16,6 @@ holds these libraries, unchanged:
 
 Each class sits in the jar as an ordinary file, so any of the libraries can be
 replaced by another version. `lib/runtime` is a small Java runtime made with
-`jlink` from OpenJDK (GPL-2.0 with the Classpath Exception; the texts are in
-`lib/runtime/legal`, the source at https://github.com/adoptium/jdk25u). The
+`jlink` from Amazon Corretto 25, an OpenJDK build (GPL-2.0 with the Classpath Exception; the texts are in
+`lib/runtime/legal`, the source at https://github.com/corretto/corretto-25). The
 sounds are credited in `SOUND-CREDITS.md`.

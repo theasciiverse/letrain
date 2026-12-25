@@ -40,6 +40,9 @@ build is v1.0.0-beta.7 (7f7ba33f, October 24, 2026).
 - `.github/workflows/asciiverse-release.yml` (new): runs upstream's tests,
   builds the jar once and the archives for Linux (glibc) and macOS, x86-64 and
   ARM64, plus SHA256SUMS, on a `*-av.*` tag.
+  Java comes from Amazon Corretto 25, for the build and the shipped runtime:
+  Adoptium's download service (Temurin) was offline on 2026-12-25, so
+  v1.0.0-beta.7-av.1 is a tag without a release; av.2 is the first.
 - `.github/workflows/asciiverse-smoke.yml`, `asciiverse/smoke-local.py` (new):
   hub's smoke test against this repo's own release.
 - `asciiverse/record-preview.sh`, `asciiverse/drive.py` (new): the preview.
