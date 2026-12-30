@@ -1,17 +1,17 @@
-**THE COAL IS HERE, THE TOWN IS THERE, AND BETWEEN THEM THERE'S NOTHING BUT GRASS. YOU KNOW WHAT TO DO.**
+**A BIG "L" IS A LOCOMOTIVE. A SMALL "c" IS A COAL WAGON. COUPLE THEM UP AND YOU'VE GOT A TRAIN!**
 
-You put down the first rail. Then forty more, a bend, a bridge on stilts over the lake. You type a small **c** and there's a coal wagon on the track. You type a big **L** and there's a locomotive, humming. Couple them, load up, let go of the brake, and there goes your train, a little word crossing an endless green page.
+LeTrain is the train set you always wanted, with an endless floor to put it on. The coal is here, the town is there, and between them there's nothing but grass. So lay some track. Forty rails, a bend, a bridge on stilts across the lake. Load up, let go of the brake, and there goes your train, a little word crossing an enormous green page.
 
-It's a *real* train, mind you. It has weight. It takes a while to get going and a longer while to stop, and if you take the bend at full steam it will leave the rails, burn, and cost you a million. The farther you haul, the better they pay. By the time the sun goes down over your railway, and the headlights come on, you'll be planning the second line.
+And it's a *real* train. **It has weight.** It takes a while to get going and a longer while to stop, and if you take that bend at full steam it'll leave the rails, burn, and cost you a million. But the farther you haul, the better they pay! By the time the sun goes down over your railway and the headlights come on, you'll be planning line number two.
 
-- **An endless map** that grows out of a number: water, mountains, mines, and towns waiting for coal, gold and rubies
+- **An endless map**: water, mountains, mines, and towns waiting for coal, gold and rubies
 - **Everything a railway needs**: forks, bridges, tunnels, stations, sensors, semaphores and speed signs
-- **Coupling and shunting**: leave wagons on a siding, fetch them later, run around your own train
-- **Day and night**, on a clock your trains can keep a timetable by
-- **Trains that drive themselves**: write an itinerary, and a little program for the signals, and watch it all run. Or watch it all meet in the middle
-- **The sound of it**: engines, wind, rain, birds and surf, depending on where you are
+- **Proper shunting**: leave wagons on a siding, fetch them later, run around your own train
+- **Day and night**, with a clock your trains can keep a timetable by
+- **Trains that drive themselves**: write an itinerary and a little program for the signals, then watch it all run. Or watch it all meet in the middle
+- **Wonderful sound**: engines, wind, rain, birds and surf, depending on where you are
 
-You start with nothing and build on credit, so there's no wrong first move. Lay some track and see where it goes.
+You start with nothing and build on credit, so there's no wrong first move. Lay some track and see where it goes!
 
 ## Controls
 
@@ -26,9 +26,9 @@ You start with nothing and build on credit, so there's no wrong first move. Lay 
 
 ## History
 
-As a child, Antonio Vázquez Araujo had toys that could only do one thing: play by themselves while you watched. The box they came in was better. With a bit of imagination it was a truck with ten axles, hauling a sneaker to the launch pad.
+As a child, Antonio Vázquez Araujo had toys that could do only one thing: play by themselves while you watched. The box they came in was much better. With a bit of imagination it was a truck with ten axles, hauling a sneaker to the launch pad.
 
-LeTrain is that cardboard box. The idea dates from 2006, first in C++, later in Java, and twenty years on it's still growing. Antonio makes it for "engineer-children" and "child-engineers", with one firm rule: nothing in it may pretend. If a signal turns red, a train really stops for it. If coal arrives in town, a train really brought it.
+LeTrain is that cardboard box. It has been growing since 2006, through three programming languages and one firm rule: nothing in it may pretend. If a signal turns red, a train really stops for it. If coal arrives in town, a train really brought it. Antonio's own page opens with "Warning: Human-generated content", and promises that if you write, a person will answer.
 
 ## Credits
 
